@@ -1,39 +1,98 @@
-    function Hero() {
-    return (
-        <header className="min-h-screen bg-black text-white flex items-center justify-center px-6 pt-20">
-        <div className="max-w-5xl text-center">
-            <p className="text-red-500 uppercase tracking-[0.4em] font-bold mb-4">
-            Alma Training Club
-            </p>
+import { useEffect, useRef } from "react";
+import fondobox from "../assets/images/box/box.jpg";
+import logoAlma from "../assets/images/box/LOGO_ALMA_blanco_transparente.png";
+import videoBox from "../assets/images/box/videobox.mp4";
 
-            <h1 className="text-5xl md:text-7xl font-black uppercase leading-tight">
-            Entrená con propósito.
-            <br />
-            Superá tus límites.
-            </h1>
+function Hero() {
+  const backgroundVideoRef = useRef(null);
+  const featureVideoRef = useRef(null);
 
-            <p className="mt-6 text-lg md:text-2xl text-white/75 max-w-2xl mx-auto">
-            CrossFit, fuerza y comunidad en un espacio pensado para transformar tu cuerpo y tu mentalidad.
-            </p>
+  useEffect(() => {
+    const backgroundVideo = backgroundVideoRef.current;
+    const featureVideo = featureVideoRef.current;
 
-            <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
-            <a
-                href="#contacto"
-                className="bg-yellow-400 text-black px-8 py-4 rounded font-bold uppercase tracking-wide hover:bg-yellow-300 transition"
-            >
-                Clase de prueba
-            </a>
-
-            <a
-                href="#servicios"
-                className="border border-white/30 px-8 py-4 rounded font-bold uppercase tracking-wide hover:bg-white hover:text-black transition"
-            >
-                Ver clases
-            </a>
-            </div>
-        </div>
-        </header>
-    );
+    if (!backgroundVideo || !featureVideo) {
+      return undefined;
     }
 
-    export default Hero;
+    const syncFeatureVideo = () => {
+      const timeGap = Math.abs(
+        featureVideo.currentTime - backgroundVideo.currentTime,
+      );
+
+      if (timeGap > 0.08) {
+        featureVideo.currentTime = backgroundVideo.currentTime;
+      }
+
+      if (backgroundVideo.paused && !featureVideo.paused) {
+        featureVideo.pause();
+      }
+
+      if (!backgroundVideo.paused && featureVideo.paused) {
+        featureVideo.play().catch(() => {});
+      }
+    };
+
+    const syncInterval = window.setInterval(syncFeatureVideo, 500);
+
+    backgroundVideo.addEventListener("play", syncFeatureVideo);
+    backgroundVideo.addEventListener("seeked", syncFeatureVideo);
+    backgroundVideo.addEventListener("timeupdate", syncFeatureVideo);
+
+    return () => {
+      window.clearInterval(syncInterval);
+      backgroundVideo.removeEventListener("play", syncFeatureVideo);
+      backgroundVideo.removeEventListener("seeked", syncFeatureVideo);
+      backgroundVideo.removeEventListener("timeupdate", syncFeatureVideo);
+    };
+  }, []);
+
+  return (
+    <header className="relative min-h-[100svh] w-full overflow-hidden bg-black">
+      <video
+        ref={backgroundVideoRef}
+        className="absolute inset-0 h-full w-full object-cover opacity-75 md:scale-105 md:opacity-55 md:blur-[2px] xl:opacity-45 xl:blur-sm"
+        src={videoBox}
+        poster={fondobox}
+        autoPlay
+        muted
+        loop
+        playsInline
+      />
+
+      <video
+        ref={featureVideoRef}
+        className="pointer-events-none absolute right-[9vw] top-1/2 hidden h-[72vh] max-h-[700px] w-auto -translate-y-1/2 rounded-lg border border-white/10 object-cover shadow-2xl xl:block"
+        src={videoBox}
+        poster={fondobox}
+        autoPlay
+        muted
+        loop
+        playsInline
+      />
+
+      <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/65 to-black/95 xl:bg-gradient-to-r xl:from-black xl:via-black/80 xl:to-black/25" />
+
+      <div className="relative z-10 mx-auto flex min-h-[100svh] max-w-7xl flex-col items-center justify-center px-4 pt-20 text-center sm:px-6 xl:items-start xl:text-left">
+        <img
+          src={logoAlma}
+          alt="ALMA Training Club"
+          className="w-56 max-w-[78vw] sm:w-72 lg:w-80 xl:w-96"
+        />
+
+        <p className="mt-7 max-w-xl text-lg font-light italic leading-relaxed sm:text-xl md:text-2xl xl:max-w-lg">
+          Entren&aacute; fuerte. Movete mejor. Constru&iacute; tu mejor versi&oacute;n.
+        </p>
+
+        <a
+          href="#contacto"
+          className="mt-9 rounded bg-yellow-400 px-7 py-4 text-base font-bold uppercase tracking-wide text-black transition hover:bg-yellow-300 sm:px-8 sm:text-lg"
+        >
+          Empez&aacute; hoy
+        </a>
+      </div>
+    </header>
+  );
+}
+
+export default Hero;

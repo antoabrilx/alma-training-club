@@ -1,9 +1,6 @@
 @import "tailwindcss";
 
-:root {
-  --red: #c41e1e;
-  --yellow: #f5c518;
-}
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Libre+Franklin:wght@300;400;500;600;700&display=swap");
 
 html {
   scroll-behavior: smooth;
@@ -11,7 +8,11 @@ html {
 
 body {
   margin: 0;
-  background: black;
-  color: white;
-  font-family: Arial, sans-serif;
+  background: #000;
+  color: #fff;
+  font-family: "Libre Franklin", sans-serif;
+}
+
+.font-display {
+  font-family: "Playfair Display", serif;
 }
